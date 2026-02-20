@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora IRPF orientativa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="brand-header">
+        <img src="imagenes/logot.jpg" alt="Logo corporativo" class="brand-logo">
+    </header>
+
+    <div class="contenedor" id="pantallaAviso">
+        <h1>Calculadora orientativa de IRPF</h1>
+        <div class="aviso">
+            <p>Esta herramienta es <strong>orientativa</strong> y no sustituye:</p>
+            <ul>
+                <li>Los cálculos de la empresa</li>
+                <li>Los ajustes oficiales de la Agencia Tributaria</li>
+            </ul>
+            <p>Se usa tabla de referencia 2025 y podrás cargar la tabla 2026 cuando se publique.</p>
+        </div>
+        <div class="checkbox">
+            <label><input type="checkbox" id="aceptoAviso"> He leído y acepto el aviso</label>
+        </div>
+        <button id="btnContinuar" disabled>Continuar</button>
+    </div>
+
+    <div class="contenedor oculto" id="pantallaPagas">
+        <h1>Tipo de cobro</h1>
+        <p>Selecciona cómo cobras las pagas:</p>
+        <div class="opcion">
+            <label>
+                <input type="radio" name="tipoPagas" value="prorrateadas">
+                <strong>Pagas prorrateadas</strong><br>
+                <span>Cobras con reparto uniforme mensual</span>
+            </label>
+        </div>
+        <div class="opcion">
+            <label>
+                <input type="radio" name="tipoPagas" value="no_prorrateadas">
+                <strong>Pagas no prorrateadas</strong><br>
+                <span>Marzo 1/2 fidelización, junio paga completa, octubre 1/2 fidelización, diciembre paga completa</span>
+            </label>
+        </div>
+
+        <details open>
+            <summary>Condiciones personales (estimación)</summary>
+            <div class="grid-condiciones">
+                <div>
+                    <label for="situacionFamiliar">Situación familiar</label>
+                    <select id="situacionFamiliar">
+                        <option value="general">General</option>
+                        <option value="conyuge_sin_rentas">Cónyuge sin rentas</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="numHijos">Número de hijos</label>
+                    <input type="number" id="numHijos" min="0" max="10" value="0">
+                </div>
+                <div>
+                    <label for="hijosMenor3">Hijos menores de 3 años</label>
+                    <input type="number" id="hijosMenor3" min="0" max="10" value="0">
+                </div>
+                <div>
+                    <label for="ascendientes">Ascendientes a cargo (+65)</label>
+                    <input type="number" id="ascendientes" min="0" max="10" value="0">
+                </div>
+                <div>
+                    <label for="discapacidad">Discapacidad del contribuyente</label>
+                    <select id="discapacidad">
+                        <option value="ninguna">Sin discapacidad</option>
+                        <option value="33">&gt;=33% y &lt;65%</option>
+                        <option value="65">&gt;=65%</option>
+                    </select>
+                </div>
+                <div>
+                    <label>
+                        <input type="checkbox" id="movilidadReducida">
+                        Movilidad reducida / ayuda de tercera persona
+                    </label>
+                </div>
+            </div>
+        </details>
+
+        <details>
+            <summary>Condiciones económicas (estimación)</summary>
+            <div class="grid-condiciones">
+                <div>
+                    <label for="pensionCompensatoria">Pensión compensatoria anual (EUR)</label>
+                    <input type="number" id="pensionCompensatoria" min="0" value="0">
+                </div>
+                <div>
+                    <label for="anualidadesAlimentos">Anualidades por alimentos (EUR)</label>
+                    <input type="number" id="anualidadesAlimentos" min="0" value="0">
+                </div>
+                <div>
+                    <label for="otrasReducciones">Otras reducciones anuales (EUR)</label>
+                    <input type="number" id="otrasReducciones" min="0" value="0">
+                </div>
+                <div>
+                    <label for="hipotecaPre2011">Intereses de hipoteca anterior a 2011 (EUR/año)</label>
+                    <input type="range" id="hipotecaPre2011" min="0" max="9040" step="10" value="0">
+                    <p class="hint">Valor seleccionado: <span id="valorHipotecaPre2011">0 EUR</span></p>
+                </div>
+            </div>
+        </details>
+
+        <p class="hint">Estas condiciones ajustan la base estimada para calcular una retención mensual más estable y evitar saltos fuertes al final del año.</p>
+        <button id="btnPagasAtras" class="btn-secundario" type="button">Volver atrás</button>
+        <button id="btnPagasContinuar" disabled>Continuar</button>
+    </div>
+
+    <div class="contenedor oculto" id="pantallaDatos">
+        <h1>Importes por mes y % IRPF orientativo</h1>
+        <p class="hint">Introduce los meses ya cobrados. Los meses vacíos se proyectan con la trayectoria actual y se calcula el IRPF orientativo de cada mes.</p>
+
+        <div class="tabla-wrap">
+            <table id="tablaMeses">
+                <thead>
+                    <tr>
+                        <th>Mes</th>
+                        <th>Detalle paga</th>
+                        <th>Importe bruto (EUR)</th>
+                        <th class="th-estimacion">% IRPF orientativo</th>
+                        <th class="th-empresa">IRPF nómina (%)</th>
+                        <th class="th-diferencia">Diferencia (p.p.)</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr class="fila-total">
+                        <td colspan="3"><strong>Total cobrado: <span id="totalCobrado">0 EUR</span></strong></td>
+                        <td colspan="2"><strong>IRPF orientativo medio: <span id="irpfOrientativoMedio">-</span></strong></td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <details>
+            <summary>Datos del año anterior (opcional)</summary>
+            <label for="brutoAnterior">Total bruto del año anterior (EUR)</label>
+            <input type="number" id="brutoAnterior" min="0" placeholder="Ej: 29500">
+            <label for="irpfAnterior">IRPF efectivo final del año anterior (%)</label>
+            <input type="number" id="irpfAnterior" min="0" max="100" step="0.01" placeholder="Ej: 12.80">
+        </details>
+
+        <details>
+            <summary>Tabla IRPF (opcional)</summary>
+            <p class="hint">Formato JSON: { "tramos": [{ "hasta": 12450, "tipo": 19 }, ...] }</p>
+            <input type="file" id="tablaFile" accept="application/json">
+            <p id="tablaEstado" class="hint"></p>
+        </details>
+
+        <button id="btnDatosAtras" class="btn-secundario" type="button">Volver atrás</button>
+        <button id="btnDatosContinuar" disabled>Ver resumen de proyección</button>
+    </div>
+
+    <div class="contenedor oculto" id="pantallaResultado">
+        <h1>Resumen 12 meses</h1>
+        <p id="resumenTexto" class="resumen"></p>
+        <p id="deltaMesSiguiente" class="delta"></p>
+        <div class="tabla-wrap">
+            <table id="tablaProyeccion">
+                <thead>
+                    <tr>
+                        <th>Mes</th>
+                        <th>Bruto mes</th>
+                        <th>Acumulado</th>
+                        <th>Proyección anual</th>
+                        <th>% IRPF orientativo</th>
+                        <th>Variación</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <button id="btnResultadoAtras" class="btn-secundario" type="button">Volver atrás</button>
+        <button id="btnReiniciar">Empezar de nuevo</button>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
